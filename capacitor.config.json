@@ -2,7 +2,6 @@
   "appId": "com.pulsewave.hoola",
   "appName": "Royal Hoola",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "url": "https://pulse-wave-hoola.pages.dev",
     "androidScheme": "https",
