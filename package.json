@@ -1,0 +1,18 @@
+{
+  "name": "royal-hoola-android",
+  "version": "1.2.0",
+  "description": "ROYAL HOOLA VIP EDITION — Android Test APK Build Kit",
+  "private": true,
+  "scripts": {
+    "cap:add": "cap add android",
+    "cap:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

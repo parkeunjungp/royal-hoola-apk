@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>ROYAL HOOLA — VIP EDITION v12 (MOBILE APK)</title>
+<style>
+  :root {
+    --gold-1: #fff2b2;
+    --gold-2: #e5b84b;
+    --gold-3: #9e6f1e;
+    --navy-bg: #070d19;
+    --panel-bg: rgba(9, 15, 28, 0.80);
+    --panel-border: rgba(229, 184, 75, 0.42);
+    --text-main: #f6f1e3;
+    --text-sub: #c6bc9f;
+    --danger: #ff5566;
+    --emerald: #2ee59d;
+    --cyan: #4de4ff;
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.62);
+  }
+
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #04070e;
+    color: var(--text-main);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+  }
+
+  #app {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0e1729 0%, #03050a 100%);
+    touch-action: manipulation;
+  }
+
+  #stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #080d18;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(229, 184, 75, 0.25);
+    transform-origin: center center;
+  }
+
+  /* Table shake animation (preserves mobile auto-scale) */
+  @keyframes tableShake {
+    0%, 100% { transform: scale(var(--stage-scale, 1)) translate(0, 0); }
+    15% { transform: scale(var(--stage-scale, 1)) translate(-5px, 3px); }
+    30% { transform: scale(var(--stage-scale, 1)) translate(5px, -3px); }
+    45% { transform: scale(var(--stage-scale, 1)) translate(-4px, -2px); }
+    60% { transform: scale(var(--stage-scale, 1)) translate(4px, 2px); }
+    75% { transform: scale(var(--stage-scale, 1)) translate(-2px, 1px); }
+    90% { transform: scale(var(--stage-scale, 1)) translate(2px, -1px); }
+  }
+  #stage.shake { animation: tableShake 0.42s ease-in-out; }
+
+  .bg-layer {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transition: background-image 0.45s ease, opacity 0.35s ease, filter 0.35s ease;
+    transform: scale(1.045);
+  }
+  .bg-layer.lobby-bg {
+    filter: brightness(1.12) contrast(1.06) saturate(1.12);
+  }
+  .bg-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0.03) 48%, rgba(0,0,0,0.48) 100%),
+      linear-gradient(180deg, rgba(4,8,16,0.46) 0%, rgba(4,8,16,0.0) 15%, rgba(4,8,16,0.0) 76%, rgba(4,8,16,0.58) 100%);
+    transition: opacity 0.35s ease;
+  }
+  .bg-vignette.lobby-vig {
+    background:
+      linear-gradient(180deg, rgba(6,10,20,0.40) 0%, rgba(6,10,20,0.0) 14%, rgba(6,10,20,0.0) 76%, rgba(6,10,20,0.62) 100%);
+  }
+
+  /* ================= TOP BAR ================= */
+  #topbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: linear-gradient(180deg, rgba(7, 11, 22, 0.88) 0%, rgba(7, 11, 22, 0.24) 100%);
+    border-bottom: 1px solid rgba(229, 184, 75, 0.22);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-title {
+    font-size: 16px; font-weight: 900; letter-spacing: 1.8px;
+    background: linear-gradient(180deg, #fff9d6 0%, #f0c24b 55%, #b27b1d 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 1px;
+    padding: 2px 7px; border-radius: 4px;
+    background: rgba(229, 184, 75, 0.16);
+    border: 1px solid rgba(229, 184, 75, 0.55);
+    color: var(--gold-1);
+  }
+  .top-controls { display: flex; align-items: center; gap: 8px; }
+  .wallet-pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(8, 14, 28, 0.82);
+    border: 1px solid rgba(229, 184, 75, 0.6);
+    font-size: 13px; font-weight: 800; color: var(--gold-1);
+    box-shadow: inset 0 0 10px rgba(229, 184, 75, 0.14);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .wallet-pill.pulse {
+    transform: scale(1.08);
+    box-shadow: 0 0 18px rgba(229, 184, 75, 0.72), inset 0 0 12px rgba(229, 184, 75, 0.35);
+  }
+  .wallet-dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff7cc, #e5b84b 60%, #8c5a0b 100%);
+    color: #2b1800; font-size: 9px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .top-btn {
+    background: rgba(12, 20, 38, 0.8);
+    border: 1px solid rgba(229, 184, 75, 0.35);
+    color: var(--text-main); font-size: 12px; font-weight: 800;
+    padding: 7px 13px; border-radius: 8px; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .top-btn:hover { background: rgba(229, 184, 75, 0.2); border-color: var(--gold-2); color: #fff; }
+  .top-btn.hidden { display: none; }
+
+  /* ================= LOBBY VIEW ================= */
+  #lobby-view {
+    position: absolute; inset: 48px 0 0 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 16px 46px 18px;
+  }
+  #lobby-view.hidden { display: none; }
+
+  .lobby-bottom-cluster {
+    width: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* 좌·우 카드를 안쪽으로 살짝 당겨 균형감 있게 배치 */
+  .mode-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    padding: 0 38px;
+    gap: 20px;
+  }
+  .mode-card {
+    position: relative;
+    width: 215px;
+    flex: 0 0 215px;
+    border-radius: 11px;
+    padding: 8px 11px;
+    cursor: pointer;
+    background: linear-gradient(160deg, rgba(10, 17, 32, 0.78) 0%, rgba(5, 9, 18, 0.86) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .mode-card:hover { transform: translateY(-2px); border-color: rgba(229, 184, 75, 0.68); }
+  .mode-card.selected {
+    transform: translateY(-3px);
+    border: 1.5px solid var(--gold-2);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.68), 0 0 18px rgba(229, 184, 75, 0.34);
+  }
+  .mode-card.m-navy.selected { border-color: #7cc4ff; box-shadow: 0 10px 26px rgba(0,0,0,0.68), 0 0 18px rgba(102, 182, 255, 0.38); }
+  .mode-card.m-crimson.selected { border-color: #ff6b7d; box-shadow: 0 10px 26px rgba(0,0,0,0.68), 0 0 18px rgba(255, 80, 102, 0.42); }
+  .mode-card.m-obsidian.selected { border-color: #ffe078; box-shadow: 0 10px 26px rgba(0,0,0,0.68), 0 0 20px rgba(255, 213, 92, 0.45); }
+
+  .mode-top { display: flex; align-items: center; justify-content: space-between; }
+  .mode-title-group { display: flex; align-items: center; gap: 6px; }
+  .mode-icon {
+    width: 20px; height: 20px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .m-navy .mode-icon { background: linear-gradient(135deg, #2758a8, #0f2554); }
+  .m-crimson .mode-icon { background: linear-gradient(135deg, #d92644, #660918); }
+  .m-obsidian .mode-icon { background: linear-gradient(135deg, #e5b84b, #614007); color: #1a0f00; }
+
+  .mode-name { font-size: 13px; font-weight: 900; letter-spacing: 0.2px; color: #fff; }
+  .mode-mult {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); color: var(--gold-1); border: 1px solid rgba(255,255,255,0.16);
+  }
+  .mode-desc {
+    font-size: 9.5px; color: #dcd4c0; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mode-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.11);
+    font-size: 9.5px; font-weight: 800; color: var(--gold-1);
+  }
+
+  .lobby-actions {
+    width: 100%;
+    padding: 0 38px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .seat-slider-box {
+    justify-self: start;
+    width: 215px;
+    display: flex; flex-direction: column; gap: 4px;
+    background: rgba(8, 14, 28, 0.80);
+    border: 1px solid rgba(229, 184, 75, 0.42);
+    border-radius: 10px;
+    padding: 6px 11px;
+    backdrop-filter: blur(8px);
+  }
+  .seat-slider-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.5px; font-weight: 800; color: #e6dcc4;
+  }
+  .seat-slider-val { color: var(--gold-1); font-size: 11.5px; font-weight: 900; }
+  .seat-range {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(229,184,75,0.35), rgba(255,232,140,0.92));
+    outline: none; cursor: pointer;
+  }
+  .seat-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff9d6, #e5b84b 65%, #915f0d 100%);
+    border: 1.5px solid #fff3c4;
+    box-shadow: 0 0 8px rgba(255, 214, 102, 0.85);
+    cursor: pointer;
+  }
+  .seat-range::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff9d6, #e5b84b 65%, #915f0d 100%);
+    border: 1.5px solid #fff3c4;
+    cursor: pointer;
+  }
+  .seat-ticks {
+    display: flex; justify-content: space-between;
+    font-size: 9px; font-weight: 700; color: #b9ae95;
+  }
+
+  .enter-btn {
+    justify-self: center;
+    position: relative; overflow: hidden;
+    padding: 12px 34px; border-radius: 11px; border: 1.5px solid #fff0b8; cursor: pointer;
+    font-size: 15px; font-weight: 900; letter-spacing: 1px; color: #1b1102;
+    background: linear-gradient(180deg, #fff5c2 0%, #f0c24b 52%, #b57c18 100%);
+    box-shadow: 0 7px 20px rgba(229, 184, 75, 0.42), inset 0 1px 0 rgba(255,255,255,0.85);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .enter-btn::after {
+    content: ""; position: absolute; top: -40%; left: -60%; width: 45%; height: 180%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.72) 50%, transparent 80%);
+    transform: skewX(-18deg);
+    animation: btnShimmer 3.2s infinite ease-in-out;
+  }
+  @keyframes btnShimmer {
+    0%, 58% { left: -60%; }
+    100% { left: 135%; }
+  }
+  .enter-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255, 206, 86, 0.62); }
+
+  /* ================= GAME VIEW ================= */
+  #game-view {
+    position: absolute; inset: 48px 0 0 0; z-index: 20;
+    display: flex; flex-direction: column;
+  }
+  #game-view.hidden { display: none; }
+
+  .table-hud {
+    position: absolute; top: 8px; left: 16px; z-index: 24;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .hud-chip {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(7, 12, 24, 0.78); border: 1px solid rgba(229, 184, 75, 0.35);
+    color: var(--gold-1);
+  }
+
+  /* Opponents */
+  .seat {
+    position: absolute; z-index: 22;
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 11px 6px 7px; border-radius: 13px;
+    background: rgba(8, 13, 25, 0.82);
+    border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(7px);
+    min-width: 186px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .seat.active-turn {
+    border-color: var(--gold-2);
+    box-shadow: 0 0 22px rgba(229, 184, 75, 0.52);
+    transform: scale(1.03);
+  }
+  .seat.hidden { display: none; }
+  .seat-top { top: 8px; left: 50%; transform: translateX(-50%); }
+  .seat-top.active-turn { transform: translateX(-50%) scale(1.03); }
+  .seat-left { top: 37%; left: 16px; transform: translateY(-50%); }
+  .seat-left.active-turn { transform: translateY(-50%) scale(1.03); }
+  .seat-right { top: 37%; right: 16px; transform: translateY(-50%); flex-direction: row-reverse; padding: 6px 7px 6px 11px; text-align: right; }
+  .seat-right.active-turn { transform: translateY(-50%) scale(1.03); }
+
+  .avatar-box {
+    position: relative; width: 54px; height: 54px; border-radius: 11px;
+    overflow: hidden; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(229,184,75,0.22), rgba(7,12,24,0.88));
+    border: 1.5px solid rgba(229, 184, 75, 0.52);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-aura {
+    position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px);
+    object-fit: contain; pointer-events: none;
+    opacity: 0; transition: opacity 0.25s ease;
+    animation: auraSpin 6s linear infinite;
+  }
+  .seat.active-turn .avatar-aura { opacity: 0.9; }
+  @keyframes auraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .avatar-box img.char-img {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+  }
+  .seat.active-turn .avatar-box img.char-img { transform: scale(1.1); }
+  .avatar-fallback { position: relative; z-index: 2; font-size: 18px; font-weight: 900; color: var(--gold-1); }
+
+  .seat-info { display: flex; flex-direction: column; gap: 3px; }
+  .seat-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .seat-sub { font-size: 11px; color: var(--text-sub); display: flex; gap: 6px; align-items: center; }
+  .seat-right .seat-sub { justify-content: flex-end; }
+  .mini-card-back {
+    width: 14px; height: 20px; border-radius: 2px;
+    border: 1px solid rgba(229, 184, 75, 0.6);
+    background: #102448; overflow: hidden; display: inline-flex; flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .mini-card-back img { width: 100%; height: 100%; object-fit: cover; }
+  .card-count-badge {
+    padding: 1px 6px; border-radius: 5px;
+    background: rgba(229, 184, 75, 0.18); color: var(--gold-1); font-weight: 800; font-size: 10.5px;
+  }
+  .seat-bubble {
+    position: absolute; bottom: -21px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; font-size: 10.5px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px;
+    background: #ffe07a; color: #1f1400;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    z-index: 30;
+  }
+  .seat-bubble.show { opacity: 1; }
+
+  /* Center Table Area */
+  #center-zone {
+    position: absolute;
+    top: 74px; bottom: 222px; left: 215px; right: 215px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+    z-index: 21;
+  }
+
+  .pile-row { display: flex; align-items: center; justify-content: center; gap: 30px; }
+  .pile-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pile-label {
+    font-size: 10.5px; font-weight: 800; color: #e2d7bc;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+  }
+  .deck-stack {
+    position: relative; width: 76px; height: 108px; cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .deck-stack .card { width: 76px; height: 108px; }
+  .deck-stack:hover { transform: translateY(-3px); }
+  .deck-stack.can-draw { filter: drop-shadow(0 0 14px rgba(229, 184, 75, 0.85)); }
+  .deck-count-pill {
+    position: absolute; bottom: -8px; right: -8px; z-index: 5;
+    padding: 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    background: #10192d; border: 1px solid var(--gold-2); color: var(--gold-1);
+  }
+
+  .discard-box {
+    position: relative; width: 76px; height: 108px;
+    border-radius: 9px; border: 1.5px dashed rgba(229, 184, 75, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.22);
+    cursor: pointer; transition: transform 0.16s ease;
+  }
+  .discard-box .card { width: 76px; height: 108px; }
+  .discard-box.can-thankyou {
+    border-color: var(--emerald);
+    box-shadow: 0 0 18px rgba(46, 229, 157, 0.65);
+  }
+  .discard-box:hover { transform: translateY(-2px); }
+
+  /* Center pot chip stack */
+  #center-pot {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 64px; height: 64px; pointer-events: none; z-index: 42;
+    opacity: 0; transition: opacity 0.25s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #center-pot.show { opacity: 1; }
+  #center-pot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
+
+  /* Meld Board */
+  #meld-board {
+    width: fit-content; max-width: 100%; min-width: 300px;
+    min-height: 98px; max-height: 136px;
+    overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    padding: 7px 12px; border-radius: 12px;
+    background: rgba(6, 12, 22, 0.26);
+    border: 1px solid rgba(229, 184, 75, 0.22);
+    backdrop-filter: blur(3px);
+  }
+  .meld-empty { font-size: 11.5px; color: rgba(235, 226, 200, 0.62); font-weight: 600; }
+  .meld-group {
+    display: flex; align-items: center; padding: 3px 6px; border-radius: 9px;
+    background: rgba(10, 18, 34, 0.72); border: 1px solid rgba(229, 184, 75, 0.34);
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .meld-group:hover { border-color: var(--emerald); transform: translateY(-2px); }
+  .meld-group.attachable {
+    border-color: var(--emerald);
+    box-shadow: 0 0 12px rgba(46, 229, 157, 0.55);
+  }
+  .meld-group .card.small { width: 60px; height: 86px; border-radius: 7px; }
+  .meld-group .card.small .card-face { padding: 4px; }
+  .meld-group .card.small .card-rank { font-size: 14.5px; }
+  .meld-group .card.small .card-suit { font-size: 11.5px; }
+  .meld-group .card.small .card-center-suit { font-size: 26px; }
+  .meld-group .card { margin-left: -18px; }
+  .meld-group .card:first-child { margin-left: 0; }
+
+  #status-banner {
+    font-size: 12px; font-weight: 800; color: #fff4c8;
+    padding: 4px 14px; border-radius: 999px;
+    background: rgba(8, 14, 28, 0.80); border: 1px solid rgba(229, 184, 75, 0.42);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+
+  /* ================= CARDS ================= */
+  .card {
+    position: relative; width: 70px; height: 100px; border-radius: 9px;
+    background: linear-gradient(160deg, #ffffff 0%, #f3efe4 100%);
+    border: 1px solid rgba(30, 30, 35, 0.28);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+    overflow: hidden; flex-shrink: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card.small { width: 46px; height: 66px; border-radius: 6px; }
+  .card.back {
+    background: #102448;
+    border: 1px solid rgba(229, 184, 75, 0.55);
+  }
+  .card img.card-art {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .card-face {
+    position: relative; width: 100%; height: 100%; padding: 5px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card.small .card-face { padding: 3px; }
+  .card-corner {
+    display: flex; flex-direction: column; align-items: center; line-height: 1;
+    width: fit-content; font-weight: 900;
+  }
+  .card-corner.bottom { align-self: flex-end; transform: rotate(180deg); }
+  .card-rank { font-size: 17px; letter-spacing: -0.5px; }
+  .card-suit { font-size: 13px; margin-top: 1px; }
+  .card.small .card-rank { font-size: 12px; }
+  .card.small .card-suit { font-size: 10px; }
+  .card-center-suit {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 34px; opacity: 0.92; pointer-events: none;
+  }
+  .card.small .card-center-suit { font-size: 20px; }
+
+  .suit-S { color: #161b26; }
+  .suit-H { color: #d62436; }
+  .suit-D { color: #d62436; }
+  .suit-C { color: #161b26; }
+  body.four-color .suit-D { color: #1464d6; }
+  body.four-color .suit-C { color: #128a49; }
+
+  .card.special-7 {
+    box-shadow: 0 5px 16px rgba(229, 184, 75, 0.62), inset 0 0 0 1.5px #e5b84b;
+  }
+  .card-special-tag {
+    position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    font-size: 7.5px; font-weight: 900; padding: 1px 4px; border-radius: 3px;
+    background: rgba(20, 14, 4, 0.86); color: #ffe07a; border: 1px solid rgba(229,184,75,0.7);
+    letter-spacing: 0.3px; z-index: 3; white-space: nowrap;
+  }
+  .card.small .card-special-tag { display: none; }
+
+  /* ================= PLAYER BOTTOM DOCK (내 손패 20% 확대) ================= */
+  #player-dock {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 25;
+    padding: 8px 18px 14px;
+    background: linear-gradient(180deg, rgba(6,10,20,0) 0%, rgba(6,10,20,0.82) 32%, rgba(5,8,16,0.96) 100%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+
+  .action-bar {
+    width: 100%; max-width: 980px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .my-info {
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(10, 17, 32, 0.84); border: 1px solid rgba(229, 184, 75, 0.42);
+    padding: 4px 12px 4px 6px; border-radius: 12px; font-size: 12px; font-weight: 800;
+  }
+  .my-avatar {
+    width: 36px; height: 36px; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(229,184,75,0.22), rgba(7,12,24,0.9));
+    border: 1.5px solid rgba(229, 184, 75, 0.55);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .my-avatar img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
+  .my-score-pill {
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(229, 184, 75, 0.2); color: var(--gold-1); font-size: 11.5px;
+  }
+
+  .action-btns { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: center; }
+  .act-btn {
+    padding: 10px 18px; min-height: 40px; min-width: 72px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(15, 24, 44, 0.90); color: #fff;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .act-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--gold-2); }
+  .act-btn:disabled { opacity: 0.34; cursor: not-allowed; }
+  .act-btn.primary {
+    background: linear-gradient(180deg, #ffe792 0%, #dda52c 100%);
+    color: #1c1200; border-color: #fff2be;
+  }
+  .act-btn.emerald {
+    background: linear-gradient(180deg, #3df2a9 0%, #159965 100%);
+    color: #032114; border-color: #96ffd3;
+  }
+  .act-btn.danger {
+    background: linear-gradient(180deg, #ff6b7d 0%, #b81d34 100%);
+    color: #fff; border-color: #ffb0ba;
+  }
+  /* My turn highlight */
+  .my-info.my-turn {
+    border-color: #ffe07a;
+    box-shadow: 0 0 18px rgba(229, 184, 75, 0.55), inset 0 0 10px rgba(229, 184, 75, 0.16);
+  }
+
+  /* Turn Countdown Timer (4s silent + 5s visible = 9s total) */
+  #turn-timer-wrap {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(10, 16, 30, 0.88);
+    border: 1.5px solid #ffd866;
+    box-shadow: 0 0 16px rgba(229, 184, 75, 0.45);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  #turn-timer-wrap.show { display: inline-flex; }
+  #turn-timer-wrap.urgent {
+    border-color: #ff5566;
+    box-shadow: 0 0 22px rgba(255, 85, 102, 0.72);
+    animation: timerPulse 0.55s ease-in-out infinite alternate;
+  }
+  @keyframes timerPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  .timer-bar-bg {
+    width: 96px; height: 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+  #turn-timer-bar {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #ffe792 0%, #f0b83a 100%);
+    transition: width 0.2s linear, background 0.2s ease;
+  }
+  #turn-timer-wrap.urgent #turn-timer-bar {
+    background: linear-gradient(90deg, #ff7b89 0%, #ff2e4c 100%);
+  }
+  #turn-timer-num {
+    min-width: 18px; text-align: center;
+    font-size: 13px; font-weight: 900; color: #ffe792;
+    font-variant-numeric: tabular-nums;
+  }
+  #turn-timer-wrap.urgent #turn-timer-num { color: #ff6b7d; }
+
+  #player-hand {
+    display: flex; align-items: flex-end; justify-content: center;
+    min-height: 142px; padding: 6px 10px 2px; width: 100%;
+  }
+  #player-hand .card {
+    width: 92px; height: 130px; border-radius: 10px;
+    margin-left: -10px; cursor: pointer;
+  }
+  #player-hand .card .card-rank { font-size: 19px; }
+  #player-hand .card .card-suit { font-size: 14px; }
+  #player-hand .card .card-center-suit { font-size: 38px; }
+  #player-hand .card:first-child { margin-left: 0; }
+  #player-hand .card:hover { transform: translateY(-12px); z-index: 8; }
+  #player-hand .card.selected {
+    transform: translateY(-22px);
+    box-shadow: 0 12px 26px rgba(229, 184, 75, 0.65), 0 0 0 2px #ffe07a;
+    z-index: 12;
+  }
+
+  /* ================= FX LAYER (칩, 폭탄, 번개, 왕관, 배너) ================= */
+  #fx-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden;
+  }
+  #fire-border-fx {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill;
+    opacity: 0; transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  #fire-border-fx.show { opacity: 0.72; }
+
+  .fx-pop {
+    position: absolute; pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.4);
+    animation: fxPopAnim 0.7s ease-out forwards;
+  }
+  @keyframes fxPopAnim {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.38); }
+  }
+
+  .fx-banner {
+    position: absolute; top: 36%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+    width: 320px; max-width: 75%;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; z-index: 58;
+    animation: bannerFlash 1.15s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  }
+  .fx-banner img { width: 100%; height: auto; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.75)); }
+  .fx-banner span {
+    position: absolute; font-size: 20px; font-weight: 900; letter-spacing: 1px;
+    color: #fff6d6; text-shadow: 0 2px 8px rgba(0,0,0,0.92);
+  }
+  @keyframes bannerFlash {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+    78% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -55%) scale(1.12); }
+  }
+
+  .ty-emblem {
+    position: absolute; top: 36%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px 34px; border-radius: 999px;
+    background: radial-gradient(ellipse at center, rgba(16, 48, 38, 0.92) 0%, rgba(6, 18, 16, 0.88) 100%);
+    border: 2px solid #ffe07a;
+    box-shadow: 0 0 32px rgba(46, 229, 157, 0.65), 0 0 18px rgba(229, 184, 75, 0.55), inset 0 0 18px rgba(46, 229, 157, 0.25);
+    pointer-events: none; z-index: 59;
+    animation: bannerFlash 1.15s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  }
+  .ty-emblem .ty-en {
+    font-size: 11px; font-weight: 900; letter-spacing: 3.5px;
+    color: #7affcc; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  }
+  .ty-emblem .ty-ko {
+    font-size: 28px; font-weight: 900; letter-spacing: 2px; line-height: 1.1;
+    background: linear-gradient(180deg, #fffbe0 0%, #ffd866 55%, #2ee59d 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9));
+  }
+
+  .flying-chip {
+    position: absolute; width: 32px; height: 32px;
+    pointer-events: none; z-index: 52;
+    transform: translate(-50%, -50%);
+    transition: left 0.55s cubic-bezier(0.22, 0.85, 0.3, 1), top 0.55s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.25s ease;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65));
+  }
+  .flying-bomb {
+    position: absolute; width: 64px; height: 64px;
+    pointer-events: none; z-index: 54;
+    transform: translate(-50%, -50%);
+        transition: left 0.45s cubic-bezier(0.35, 0.1, 0.8, 0.4), top 0.45s cubic-bezier(0.35, 0.1, 0.8, 0.4), transform 0.45s ease;
+  }
+  .crown-fx {
+    position: absolute; width: 58px; height: 58px;
+    pointer-events: none; z-index: 53;
+        transform: translate(-50%, -100%);
+    animation: crownBounce 0.9s ease-out forwards;
+  }
+  @keyframes crownBounce {
+    0% { opacity: 0; transform: translate(-50%, -160%) scale(0.5); }
+    40% { opacity: 1; transform: translate(-50%, -88%) scale(1.08); }
+    100% { opacity: 1; transform: translate(-50%, -96%) scale(1); }
+  }
+
+  /* ================= CUT-IN OVERLAY ================= */
+  #cutin-overlay {
+    position: absolute; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.72);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    overflow: hidden;
+  }
+  #cutin-overlay.show { opacity: 1; pointer-events: auto; }
+  #cutin-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.09); transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  #cutin-overlay.show #cutin-img { transform: scale(1.055); }
+  #cutin-caption {
+    position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%);
+    padding: 9px 26px; border-radius: 999px;
+    background: rgba(8, 12, 22, 0.86); border: 1.5px solid var(--gold-2);
+    color: var(--gold-1); font-size: 16px; font-weight: 900; letter-spacing: 0.8px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ================= RESULT MODAL ================= */
+  #result-modal {
+    position: absolute; inset: 0; z-index: 55;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(4, 7, 14, 0.76); backdrop-filter: blur(7px);
+  }
+  #result-modal.show { display: flex; }
+  .result-card {
+    width: min(500px, 90%); border-radius: 18px; padding: 22px 24px;
+    background: linear-gradient(160deg, rgba(16, 24, 44, 0.96), rgba(8, 12, 22, 0.98));
+    border: 1.5px solid var(--gold-2); box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .result-title { font-size: 23px; font-weight: 900; color: var(--gold-1); text-align: center; }
+  .result-sub { font-size: 13px; color: var(--text-sub); text-align: center; margin-top: -8px; }
+  .result-rows { display: flex; flex-direction: column; gap: 7px; }
+  .result-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px; font-weight: 700;
+  }
+  .result-row.winner { background: rgba(229, 184, 75, 0.16); border-color: rgba(229, 184, 75, 0.6); }
+  .ap-plus { color: var(--emerald); font-weight: 900; }
+  .ap-minus { color: var(--danger); font-weight: 900; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
+
+  /* Toast */
+  #toast {
+    position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+    z-index: 70; padding: 7px 16px; border-radius: 999px;
+    background: rgba(12, 20, 38, 0.92); border: 1px solid var(--gold-2);
+    color: var(--gold-1); font-size: 12px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Mobile & In-App Browser nowrap guards */
+  .brand-title, .brand-badge, .wallet-pill, .top-btn, .act-btn, .enter-btn,
+  .hud-chip, .mode-name, .mode-mult, .mode-meta span, .seat-name, .seat-sub,
+  .card-count-badge, .my-info span, .pile-label, .seat-slider-head span {
+    white-space: nowrap !important;
+  }
+
+  /* Portrait Orientation Guard Overlay */
+  #rotate-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 28px; text-align: center;
+    background: radial-gradient(circle at center, #111c33 0%, #04070e 100%);
+    color: var(--text-main);
+  }
+  #rotate-overlay.show { display: flex; }
+  .rotate-icon-box {
+    width: 78px; height: 78px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(229, 184, 75, 0.14);
+    border: 2px solid var(--gold-2);
+    box-shadow: 0 0 28px rgba(229, 184, 75, 0.35);
+    font-size: 38px;
+    animation: phoneRotateHint 2.1s ease-in-out infinite;
+  }
+  @keyframes phoneRotateHint {
+    0%, 15% { transform: rotate(0deg); }
+    45%, 70% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .rotate-title {
+    font-size: 20px; font-weight: 900; color: var(--gold-1);
+    letter-spacing: 0.4px;
+  }
+  .rotate-desc {
+    font-size: 13.5px; color: var(--text-sub); line-height: 1.55;
+    max-width: 280px;
+  }
+  #status-banner, #res-title, #res-sub, #toast, .meld-empty, .seat-state, .seat-ticks span {
+    white-space: nowrap !important;
+  }
+</style>
+</head>
+<body class="four-color">
+<div id="app">
+  <div id="stage">
+    <div id="bg-layer" class="bg-layer lobby-bg"></div>
+    <div id="bg-vignette" class="bg-vignette lobby-vig"></div>
+
+    <!-- Top Navigation -->
+    <header id="topbar">
+      <div class="brand-wrap">
+        <span class="brand-title">ROYAL HOOLA</span>
+        <span class="brand-badge">VIP EDITION</span>
+      </div>
+      <div class="top-controls">
+        <div id="wallet-pill" class="wallet-pill" title="공용 AP 지갑">
+          <span class="wallet-dot">A</span>
+          <span id="ap-display">5,000.000 AP</span>
+        </div>
+        <button id="btn-4color" class="top-btn">4색 카드</button>
+        <button id="btn-sound" class="top-btn">사운드 ON</button>
+        <button id="btn-lobby" class="top-btn hidden">로비로</button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW (샹들리에를 가리는 중앙 큰 글자 제거) -->
+    <section id="lobby-view">
+      <div class="lobby-bottom-cluster">
+        <div class="mode-grid">
+          <div class="mode-card m-navy selected" data-tier="tier1">
+            <div class="mode-top">
+              <div class="mode-title-group">
+                <div class="mode-icon">♠</div>
+                <div class="mode-name">로얄 네이비</div>
+              </div>
+              <div class="mode-mult">기본 x1</div>
+            </div>
+            <div class="mode-desc">정통 VIP 훌라 밸런스 · 스톱 심리전 입문</div>
+            <div class="mode-meta">
+              <span>참가비 10.000 AP</span>
+              <span>스탠다드 VIP</span>
+            </div>
+          </div>
+
+          <div class="mode-card m-crimson" data-tier="tier2">
+            <div class="mode-top">
+              <div class="mode-title-group">
+                <div class="mode-icon">♥</div>
+                <div class="mode-name">크림슨</div>
+              </div>
+              <div class="mode-mult">고배율 x3</div>
+            </div>
+            <div class="mode-desc">빠른 템포와 7 등록 가산 · 땡큐·박살 역전</div>
+            <div class="mode-meta">
+              <span>참가비 50.000 AP</span>
+              <span>하이 리스크 VIP</span>
+            </div>
+          </div>
+
+          <div class="mode-card m-obsidian" data-tier="tier3">
+            <div class="mode-top">
+              <div class="mode-title-group">
+                <div class="mode-icon">♦</div>
+                <div class="mode-name">옵시디언</div>
+              </div>
+              <div class="mode-mult">극한 x10</div>
+            </div>
+            <div class="mode-desc">하이롤러 전용 블랙 VIP · 원턴 훌라 극대 배당</div>
+            <div class="mode-meta">
+              <span>참가비 200.000 AP</span>
+              <span>하이롤러 전용</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <div class="seat-slider-box">
+            <div class="seat-slider-head">
+              <span>참여 인원</span>
+              <span id="seat-slider-val" class="seat-slider-val">4인전</span>
+            </div>
+            <input id="seat-range" class="seat-range" type="range" min="2" max="4" step="1" value="4" />
+            <div class="seat-ticks">
+              <span>2인</span>
+              <span>3인</span>
+              <span>4인</span>
+            </div>
+          </div>
+
+          <button id="btn-enter" class="enter-btn">테이블 입장</button>
+
+          <div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="game-view" class="hidden">
+      <div class="table-hud">
+        <div id="hud-mode" class="hud-chip">로얄 네이비 · x1</div>
+        <div id="hud-ante" class="hud-chip">참가비 10.000 AP</div>
+      </div>
+
+      <!-- Opponents -->
+      <div id="seat-top" class="seat seat-top hidden">
+        <div class="avatar-box">
+          <img class="avatar-aura" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_turn_aura.png" alt="" onerror="this.style.display='none'" />
+          <img class="char-img" alt="" /><span class="avatar-fallback"></span>
+        </div>
+        <div class="seat-info">
+          <div class="seat-name"></div>
+          <div class="seat-sub">
+            <span class="mini-card-back"><img class="back-img" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_navy.png" alt="" onerror="this.style.display='none'" /></span>
+            <span class="card-count-badge">7장</span>
+            <span class="seat-state">대기</span>
+          </div>
+        </div>
+        <div class="seat-bubble"></div>
+      </div>
+
+      <div id="seat-left" class="seat seat-left hidden">
+        <div class="avatar-box">
+          <img class="avatar-aura" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_turn_aura.png" alt="" onerror="this.style.display='none'" />
+          <img class="char-img" alt="" /><span class="avatar-fallback"></span>
+        </div>
+        <div class="seat-info">
+          <div class="seat-name"></div>
+          <div class="seat-sub">
+            <span class="mini-card-back"><img class="back-img" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_navy.png" alt="" onerror="this.style.display='none'" /></span>
+            <span class="card-count-badge">7장</span>
+            <span class="seat-state">대기</span>
+          </div>
+        </div>
+        <div class="seat-bubble"></div>
+      </div>
+
+      <div id="seat-right" class="seat seat-right hidden">
+        <div class="avatar-box">
+          <img class="avatar-aura" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_turn_aura.png" alt="" onerror="this.style.display='none'" />
+          <img class="char-img" alt="" /><span class="avatar-fallback"></span>
+        </div>
+        <div class="seat-info">
+          <div class="seat-name"></div>
+          <div class="seat-sub">
+            <span class="mini-card-back"><img class="back-img" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_navy.png" alt="" onerror="this.style.display='none'" /></span>
+            <span class="card-count-badge">7장</span>
+            <span class="seat-state">대기</span>
+          </div>
+        </div>
+        <div class="seat-bubble"></div>
+      </div>
+
+      <!-- Center Table -->
+      <div id="center-zone">
+        <div class="pile-row">
+          <div class="pile-slot">
+            <div id="deck-stack" class="deck-stack">
+              <div class="card back"><img id="deck-back-img" class="card-art" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_navy.png" alt="deck" onerror="this.style.display='none'" /></div>
+              <div id="deck-count" class="deck-count-pill">52</div>
+            </div>
+            <div class="pile-label">카드 덱 (클릭 뽑기)</div>
+          </div>
+
+          <div class="pile-slot">
+            <div id="discard-box" class="discard-box">
+              <span style="font-size:11px;color:rgba(255,255,255,0.4);">버린 패</span>
+            </div>
+            <div class="pile-label">버린 패 (클릭 땡큐)</div>
+          </div>
+        </div>
+
+        <div id="meld-board">
+          <div class="meld-empty">등록된 패가 여기에 표시됩니다 (7 단독 · 같은 숫자 3~4장 · 같은 무늬 연속 3장 이상)</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <div id="status-banner">게임을 준비하고 있습니다...</div>
+          <div id="turn-timer-wrap" aria-live="polite">
+            <div class="timer-bar-bg"><div id="turn-timer-bar"></div></div>
+            <span id="turn-timer-num">5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Pot Stack (정산 칩 연출용) -->
+      <div id="center-pot">
+        <img src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_stack_gold.png" alt="pot" onerror="this.style.display='none'" />
+      </div>
+
+      <!-- Player Dock -->
+      <div id="player-dock">
+        <div class="action-bar">
+          <div id="my-info" class="my-info">
+            <div class="my-avatar"><img id="my-avatar-img" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/char/hoola_char_m_01_01.png" alt="내 캐릭터" onerror="this.style.display='none'" /></div>
+            <span>알라딘</span>
+            <span id="my-score" class="my-score-pill">0점</span>
+          </div>
+          <!-- 중복 버튼(카드 뽑기, 붙이기) 제거하여 하단 액션바 간결화 -->
+          <div class="action-btns">
+            <button id="btn-thankyou" class="act-btn emerald">땡큐</button>
+            <button id="btn-meld" class="act-btn primary">등록</button>
+            <button id="btn-discard" class="act-btn">버리기</button>
+            <button id="btn-stop" class="act-btn danger">스톱!</button>
+            <button id="btn-sort" class="act-btn">정렬</button>
+          </div>
+        </div>
+        <div id="player-hand"></div>
+      </div>
+    </section>
+
+    <!-- FX Layer -->
+    <div id="fx-layer">
+      <img id="fire-border-fx" src="https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_fire_border.png" alt="" onerror="this.style.display='none'" />
+    </div>
+
+    <!-- Cut-in Overlay -->
+    <div id="cutin-overlay">
+      <img id="cutin-img" src="" alt="cutin" />
+      <div id="cutin-caption"></div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal">
+      <div class="result-card">
+        <div id="res-title" class="result-title">라운드 종료</div>
+        <div id="res-sub" class="result-sub"></div>
+        <div id="res-rows" class="result-rows"></div>
+        <div class="result-actions">
+          <button id="btn-next-round" class="act-btn primary" style="padding:10px 24px;font-size:14px;">다음 판 바로 시작</button>
+          <button id="btn-res-lobby" class="act-btn" style="padding:10px 18px;font-size:14px;">로비로 이동</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+</div>
+
+<div id="rotate-overlay" aria-live="polite">
+  <div class="rotate-icon-box">📱</div>
+  <div class="rotate-title">화면을 가로로 돌려 주세요</div>
+  <div class="rotate-desc">ROYAL HOOLA는 가로 화면 전용입니다.<br />스마트폰을 가로로 눕히면 바로 시작됩니다.</div>
+</div>
+
+<script>
+(() => {
+  /* ================== CONFIG & ASSETS ================== */
+  const TIERS = {
+    tier1: { name: '로얄 네이비', mult: 1, ante: 10.000, bg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/bg/bg_table_navy_01.webp', cardBack: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_navy.png', chipImg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_gold_single.png', fallbackBg: 'radial-gradient(circle at center, #133163, #061024)' },
+    tier2: { name: '크림슨', mult: 3, ante: 50.000, bg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/bg/bg_table_red_01.webp', cardBack: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_red.png', chipImg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_vip_dark.png', fallbackBg: 'radial-gradient(circle at center, #631120, #1a0408)' },
+    tier3: { name: '옵시디언', mult: 10, ante: 200.000, bg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/bg/bg_table_black_01.webp', cardBack: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_back_black.png', chipImg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_vip_dark.png', fallbackBg: 'radial-gradient(circle at center, #25221c, #070709)' }
+  };
+
+  const ASSETS = {
+    lobbyBg: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/title/title_lobby.png',
+    cardSpadeA: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_s_a.png',
+    cardSpecial7: {
+      D: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_special_7.png',
+      S: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_special_7_s.png',
+      H: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_special_7_h.png',
+      C: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/card_special_7_c.png'
+    },
+    cutinHoola: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/cutin_hoola.png',
+    cutinStop: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/cutin_stop.png',
+    cutinCrush: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/cutin_crush.png',
+    bannerThankyou: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/cutin_thankyou.png',
+    bannerOnecard: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/fx_onecard_warn.png',
+    fxGoldBurst: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_gold_burst.png',
+    fxCoinShower: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_coin_shower.png',
+    fxShockwave: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_shockwave_ring.png',
+    fxRedLightning: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_red_lightning.png',
+    fxBomb: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_bomb_throw.png',
+    fxExplosion: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_explosion_big.png',
+    fxSmoke: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_debris_smoke.png',
+    fxCrown: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_jackpot_crown.png',
+    fxShatterRed: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_shatter_red.png',
+    fxSwirlGold: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_swirl_gold.png',
+    fxFlashGold: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_flash_gold.png',
+    fxRingGold: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/fx/fx_ring_gold.png',
+    chipGold: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_gold_single.png',
+    chipStack: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_stack_gold.png',
+    chipVip: 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/card/chip_vip_dark.png'
+  };
+
+  /* char 폴더 6인 x 5표정 매핑 (기존 m_01~04 + 신규 m_05~06) */
+  const CHAR_POOL = [
+    { id: 'm_01', name: '알라딘', voice: 'kang' },
+    { id: 'm_02', name: '세라', voice: 'madam' },
+    { id: 'm_03', name: '태오', voice: 'kang' },
+    { id: 'm_04', name: '강현', voice: 'kang' },
+    { id: 'm_05', name: '유리', voice: 'madam' },
+    { id: 'm_06', name: '재석', voice: 'kang' }
+  ];
+
+  function charImgPath(charId, mood = '01') {
+    return `https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/char/hoola_char_${charId}_${mood}.png`;
+  }
+
+  const SUITS = ['S', 'H', 'D', 'C'];
+  const SUIT_SYMBOL = { S: '♠', H: '♥', D: '♦', C: '♣' };
+  const RANKS = [1,2,3,4,5,6,7,8,9,10,11,12,13];
+  const RANK_LABEL = { 1:'A', 2:'2', 3:'3', 4:'4', 5:'5', 6:'6', 7:'7', 8:'8', 9:'9', 10:'10', 11:'J', 12:'Q', 13:'K' };
+
+  /* ================== REAL AUDIO ENGINE (SFX + VOICE + LOBBY BGM) ================== */
+  let soundEnabled = true;
+  const resolvedAudioCache = new Map();
+  let lobbyBgm = null;
+
+  function playCandidateAudio(key, candidates, volume = 0.88) {
+    if (!soundEnabled) return;
+    if (resolvedAudioCache.has(key)) {
+      const cachedUrl = resolvedAudioCache.get(key);
+      if (!cachedUrl) return;
+      try {
+        const a = new Audio(cachedUrl);
+        a.volume = volume;
+        a.play().catch(() => {});
+      } catch {}
+      return;
+    }
+
+    let idx = 0;
+    function tryNext() {
+      if (idx >= candidates.length) {
+        resolvedAudioCache.set(key, null);
+        return;
+      }
+      const url = candidates[idx++];
+      const a = new Audio();
+      a.volume = volume;
+      a.preload = 'auto';
+      let settled = false;
+      a.oncanplaythrough = () => {
+        if (settled) return;
+        settled = true;
+        resolvedAudioCache.set(key, url);
+        a.play().catch(() => {});
+      };
+      a.onerror = () => {
+        if (settled) return;
+        settled = true;
+        tryNext();
+      };
+      a.src = url;
+      a.load();
+    }
+    tryNext();
+  }
+
+  function startLobbyBgm() {
+    if (!soundEnabled) return;
+    if (!lobbyBgm) {
+      lobbyBgm = new Audio('https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/bgm/Midnight Velvet.mp3');
+      lobbyBgm.loop = true;
+      lobbyBgm.volume = 0.22; // 은은하게 배경으로만 깔아둠
+    }
+    lobbyBgm.play().catch(() => {});
+  }
+
+  function stopLobbyBgm() {
+    if (lobbyBgm) {
+      lobbyBgm.pause();
+    }
+  }
+
+  const SFX = {
+    click: () => playCandidateAudio('sfx_select', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_06_select.mp3'], 0.72),
+    enter: () => playCandidateAudio('sfx_enter', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_15_mode_enter.mp3', 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_15_mode_entry.mp3', 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_07_flip.mp3'], 0.85),
+    shuffle: () => playCandidateAudio('sfx_shuffle', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_01_shuffle.mp3'], 0.80),
+    deal: () => playCandidateAudio('sfx_deal', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_02_deal.mp3'], 0.78),
+    draw: () => playCandidateAudio('sfx_draw', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_03_draw.mp3'], 0.82),
+    discard: () => playCandidateAudio('sfx_discard', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_04_discard.mp3'], 0.82),
+    meld: () => playCandidateAudio('sfx_meld', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_05_meld.mp3'], 0.90),
+    thankyou: () => playCandidateAudio('sfx_ty', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_11_thankyou.mp3', 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_28_thankyou.mp3'], 0.95),
+    stop: () => playCandidateAudio('sfx_stop', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_12_tension.mp3', 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_30_clutch.mp3'], 0.90),
+    chip: () => playCandidateAudio('sfx_chip', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_14_chip.mp3', 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_06_select.mp3'], 0.78),
+    win: () => {
+      playCandidateAudio('sfx_jackpot', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_10_jackpot.mp3'], 0.95);
+      setTimeout(() => playCandidateAudio('sfx_cheer', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_08_cheer.mp3'], 0.85), 260);
+    },
+    crush: () => {
+      playCandidateAudio('sfx_smash', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_13_smash.mp3'], 0.98);
+      setTimeout(() => playCandidateAudio('sfx_boo', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_09_boo.mp3'], 0.82), 260);
+    },
+    warning: () => playCandidateAudio('sfx_warn', ['https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/sfx/hoola_29_warning.mp3'], 0.82)
+  };
+
+  function playVoice(player, eventKey) {
+    if (!soundEnabled || !player) return;
+    const isFemale = player.voice === 'madam';
+    const dir = isFemale ? 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/hoola_vo_madam' : 'https://pub-81d850bc64af4931aa882dadf7630ac0.r2.dev/audio/hoola_vo_kang';
+    const suf = isFemale ? '_f' : '_m';
+
+    const map = {
+      register: [`${dir}/hoola_vo_01_register${suf}.mp3`, `${dir}/hoola_vo_01_register.mp3`, `${dir}/hoola_vo_01_regist${suf}.mp3`, `${dir}/hoola_vo_01_regist.mp3`],
+      attach: [`${dir}/hoola_vo_02_attach${suf}.mp3`, `${dir}/hoola_vo_02_attach.mp3`],
+      thankyou: [`${dir}/hoola_vo_03_thankyou${suf}.mp3`, `${dir}/hoola_vo_03_thankyou.mp3`, `${dir}/hoola_vo_03_thank${suf}.mp3`, `${dir}/hoola_vo_03_thank.mp3`],
+      stop: [`${dir}/hoola_vo_04_stop${suf}.mp3`, `${dir}/hoola_vo_04_stop.mp3`],
+      hoola: [`${dir}/hoola_vo_05_hoola${suf}.mp3`, `${dir}/hoola_vo_05_hoola.mp3`],
+      onecard: [`${dir}/hoola_vo_06_onecard${suf}.mp3`, `${dir}/hoola_vo_06_onecard.mp3`],
+      dokbak: [`${dir}/hoola_vo_07_dokbak${suf}.mp3`, `${dir}/hoola_vo_07_dokbak.mp3`],
+      win: [`${dir}/hoola_vo_08_win${suf}.mp3`, `${dir}/hoola_vo_08_win.mp3`],
+      uh: [`${dir}/hoola_vo_09_uh${suf}.mp3`, `${dir}/hoola_vo_09_uh.mp3`],
+      brag: [`${dir}/hoola_vo_10_brag${suf}.mp3`, `${dir}/hoola_vo_10_brag.mp3`]
+    };
+    const candidates = map[eventKey];
+    if (candidates) playCandidateAudio(`vo_${dir}_${eventKey}`, candidates, 0.98);
+  }
+
+  /* ================== GAME STATE ================== */
+  const state = {
+    view: 'lobby',
+    tier: 'tier1',
+    seatCount: 4,
+    ap: Number(localStorage.getItem('royal_hoola_ap') || 5000),
+    sortBy: 'rank',
+    deck: [],
+    discard: [],
+    melds: [],
+    players: [],
+    turnIdx: 0,
+    phase: 'draw',
+    selectedIds: new Set(),
+    roundOver: false,
+    turnStartAt: 0,
+    turnGraceMs: 4000,
+    turnCountdownMs: 5000,
+    turnInterval: null,
+    lastTickSec: -1
+  };
+
+  /* ================== DOM REFS ================== */
+  const $ = (s) => document.querySelector(s);
+  const stageEl = $('#stage');
+  const bgLayer = $('#bg-layer');
+  const bgVignette = $('#bg-vignette');
+  const lobbyView = $('#lobby-view');
+  const gameView = $('#game-view');
+  const walletPill = $('#wallet-pill');
+  const apDisplay = $('#ap-display');
+  const btnLobby = $('#btn-lobby');
+  const seatRange = $('#seat-range');
+  const seatSliderVal = $('#seat-slider-val');
+  const deckCountEl = $('#deck-count');
+  const deckStackEl = $('#deck-stack');
+  const deckBackImg = $('#deck-back-img');
+  const discardBoxEl = $('#discard-box');
+  const meldBoardEl = $('#meld-board');
+  const statusBanner = $('#status-banner');
+  const playerHandEl = $('#player-hand');
+  const myInfoEl = $('#my-info');
+  const myScoreEl = $('#my-score');
+  const turnTimerWrap = $('#turn-timer-wrap');
+  const turnTimerBar = $('#turn-timer-bar');
+  const turnTimerNum = $('#turn-timer-num');
+  const myAvatarImg = $('#my-avatar-img');
+  const fxLayer = $('#fx-layer');
+  const fireBorderFx = $('#fire-border-fx');
+  const centerPotEl = $('#center-pot');
+  const cutinOverlay = $('#cutin-overlay');
+  const cutinImg = $('#cutin-img');
+  const cutinCaption = $('#cutin-caption');
+  const resultModal = $('#result-modal');
+  const toastEl = $('#toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  function formatAP(val) {
+    return val.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' AP';
+  }
+  function saveAP() {
+    localStorage.setItem('royal_hoola_ap', state.ap.toFixed(3));
+    apDisplay.textContent = formatAP(state.ap);
+  }
+
+  function animateApRoll(fromVal, toVal, duration = 850) {
+    return new Promise((resolve) => {
+      walletPill.classList.add('pulse');
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = fromVal + (toVal - fromVal) * eased;
+        apDisplay.textContent = formatAP(cur);
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          saveAP();
+          setTimeout(() => walletPill.classList.remove('pulse'), 180);
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function setBackground(url, fallback, isLobby = false) {
+    bgLayer.classList.toggle('lobby-bg', isLobby);
+    bgVignette.classList.toggle('lobby-vig', isLobby);
+    const img = new Image();
+    img.onload = () => { bgLayer.style.backgroundImage = `url('${url}')`; };
+    img.onerror = () => { bgLayer.style.backgroundImage = fallback; };
+    img.src = url;
+  }
+
+  function setMood(player, mood) {
+    if (!player) return;
+    player.mood = mood;
+    if (player.isHuman) {
+      myAvatarImg.src = charImgPath(player.charId, mood);
+    }
+  }
+
+  /* ================== FX HELPERS ================== */
+  function triggerShake() {
+    stageEl.classList.remove('shake');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('shake');
+  }
+
+  function getStageScale() {
+    const r = stageEl.getBoundingClientRect();
+    return r.width / 1280 || 1;
+  }
+
+  function getSeatCenter(playerIdx) {
+    const sr = stageEl.getBoundingClientRect();
+    let targetEl = null;
+    if (playerIdx === 0) targetEl = $('#player-dock .my-info');
+    else {
+      const seatMap = state.seatCount === 2 ? ['seat-top'] : state.seatCount === 3 ? ['seat-left', 'seat-right'] : ['seat-left', 'seat-top', 'seat-right'];
+      const id = seatMap[playerIdx - 1];
+      if (id) targetEl = $('#' + id);
+    }
+    const sc = getStageScale();
+    if (!targetEl) return { x: 640, y: 360 };
+    const r = targetEl.getBoundingClientRect();
+    return { x: (r.left - sr.left + r.width / 2) / sc, y: (r.top - sr.top + r.height / 2) / sc };
+  }
+
+  function spawnFxPop(src, x, y, size = 180, duration = 700) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'fx-pop';
+    img.style.left = `${x}px`;
+    img.style.top = `${y}px`;
+    img.style.width = `${size}px`;
+    img.style.height = `${size}px`;
+    img.onerror = () => img.remove();
+    fxLayer.appendChild(img);
+    setTimeout(() => img.remove(), duration + 80);
+  }
+
+  function spawnBanner(src, text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'fx-banner';
+    const img = document.createElement('img');
+    img.src = src;
+    img.onerror = () => { img.style.display = 'none'; };
+    const label = document.createElement('span');
+    label.textContent = text;
+    wrap.appendChild(img);
+    wrap.appendChild(label);
+    fxLayer.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1200);
+  }
+
+  function spawnThankyouEmblem(text = '땡큐!') {
+    const sr = stageEl.getBoundingClientRect();
+    spawnFxPop(ASSETS.fxGoldBurst, 640, 260, 260, 760);
+    const wrap = document.createElement('div');
+    wrap.className = 'ty-emblem';
+    wrap.innerHTML = `<div class="ty-en">THANK YOU!</div><div class="ty-ko">${text}</div>`;
+    fxLayer.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1200);
+  }
+
+  function playBombAnimation(targetIdx) {
+    return new Promise((resolve) => {
+      const sr = stageEl.getBoundingClientRect();
+      const startX = 640;
+      const startY = 360;
+      const dest = getSeatCenter(targetIdx);
+
+      const bomb = document.createElement('img');
+      bomb.src = ASSETS.fxBomb;
+      bomb.className = 'flying-bomb';
+      bomb.style.left = `${startX}px`;
+      bomb.style.top = `${startY}px`;
+      fxLayer.appendChild(bomb);
+
+      requestAnimationFrame(() => {
+        bomb.style.left = `${dest.x}px`;
+        bomb.style.top = `${dest.y}px`;
+        bomb.style.transform = 'translate(-50%, -50%) rotate(220deg) scale(1.15)';
+      });
+
+      setTimeout(() => {
+        bomb.remove();
+        triggerShake();
+        spawnFxPop(ASSETS.fxExplosion, dest.x, dest.y, 240, 750);
+        spawnFxPop(ASSETS.fxRedLightning, dest.x, dest.y, 220, 700);
+        spawnFxPop(ASSETS.fxShatterRed, dest.x, dest.y, 260, 760);
+        setTimeout(() => spawnFxPop(ASSETS.fxSmoke, dest.x, dest.y, 250, 850), 140);
+        setTimeout(resolve, 680);
+      }, 460);
+    });
+  }
+
+  function playChipSettlementAnimation(winnerIdx, loserIdxs) {
+    return new Promise((resolve) => {
+      const sr = stageEl.getBoundingClientRect();
+      const centerX = 640;
+      const centerY = 348;
+      const chipSrc = TIERS[state.tier].chipImg;
+
+      centerPotEl.classList.add('show');
+      const flying = [];
+
+      // 1) 패배자 → 중앙 팟
+      loserIdxs.forEach((lIdx, i) => {
+        const from = getSeatCenter(lIdx);
+        for (let k = 0; k < 4; k++) {
+          const c = document.createElement('img');
+          c.src = chipSrc;
+          c.className = 'flying-chip';
+          c.style.left = `${from.x + (Math.random() * 24 - 12)}px`;
+          c.style.top = `${from.y + (Math.random() * 24 - 12)}px`;
+          fxLayer.appendChild(c);
+          flying.push(c);
+          setTimeout(() => {
+            c.style.left = `${centerX + (Math.random() * 22 - 11)}px`;
+            c.style.top = `${centerY + (Math.random() * 18 - 9)}px`;
+          }, 50 + i * 70 + k * 45);
+        }
+      });
+      SFX.chip();
+
+      // 2) 중앙 팟 → 승자
+      setTimeout(() => {
+        const to = getSeatCenter(winnerIdx);
+        flying.forEach((c, idx) => {
+          setTimeout(() => {
+            c.style.left = `${to.x + (Math.random() * 20 - 10)}px`;
+            c.style.top = `${to.y + (Math.random() * 20 - 10)}px`;
+          }, idx * 28);
+        });
+        SFX.chip();
+        spawnFxPop(ASSETS.fxGoldBurst, to.x, to.y, 170, 680);
+
+        const crown = document.createElement('img');
+        crown.src = ASSETS.fxCrown;
+        crown.className = 'crown-fx';
+        crown.style.left = `${to.x}px`;
+        crown.style.top = `${to.y - 16}px`;
+        fxLayer.appendChild(crown);
+
+        setTimeout(() => {
+          flying.forEach(c => c.remove());
+          centerPotEl.classList.remove('show');
+          setTimeout(() => crown.remove(), 900);
+          resolve();
+        }, 720);
+      }, 650);
+    });
+  }
+
+  /* ================== CARD LOGIC ================== */
+  function createDeck() {
+    const d = [];
+    let id = 1;
+    for (const suit of SUITS) {
+      for (const rank of RANKS) d.push({ id: id++, suit, rank });
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  function handScore(hand) {
+    return hand.reduce((sum, c) => sum + c.rank, 0);
+  }
+
+  function sortHand(hand, by = 'rank') {
+    const suitOrder = { S: 0, H: 1, D: 2, C: 3 };
+    return hand.sort((a, b) => {
+      if (by === 'rank') return a.rank !== b.rank ? a.rank - b.rank : suitOrder[a.suit] - suitOrder[b.suit];
+      return a.suit !== b.suit ? suitOrder[a.suit] - suitOrder[b.suit] : a.rank - b.rank;
+    });
+  }
+
+  function validateMeld(cards) {
+    if (!cards || cards.length === 0) return null;
+    if (cards.length === 1 && cards[0].rank === 7) return { type: 'seven', cards: [...cards] };
+    if (cards.length === 3 || cards.length === 4) {
+      const r = cards[0].rank;
+      const suits = new Set(cards.map(c => c.suit));
+      if (cards.every(c => c.rank === r) && suits.size === cards.length) {
+        return { type: 'set', rank: r, cards: [...cards] };
+      }
+    }
+    if (cards.length >= 3) {
+      const s = cards[0].suit;
+      if (cards.every(c => c.suit === s)) {
+        const sorted = [...cards].sort((a, b) => a.rank - b.rank);
+        let ok = true;
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i].rank !== sorted[i - 1].rank + 1) { ok = false; break; }
+        }
+        if (ok) return { type: 'run', suit: s, cards: sorted };
+      }
+    }
+    return null;
+  }
+
+  function canAttachCard(card, meld) {
+    if (meld.type === 'seven') {
+      const base = meld.cards[0];
+      if (card.rank === 7) return { newType: 'set', rank: 7, cards: [...meld.cards, card] };
+      if (card.suit === base.suit && Math.abs(card.rank - 7) === 1) {
+        const arr = [...meld.cards, card].sort((a, b) => a.rank - b.rank);
+        return { newType: 'run', suit: base.suit, cards: arr };
+      }
+      return null;
+    }
+    if (meld.type === 'set') {
+      if (card.rank === meld.rank && meld.cards.length < 4 && !meld.cards.some(c => c.suit === card.suit)) {
+        return { newType: 'set', rank: meld.rank, cards: [...meld.cards, card] };
+      }
+      return null;
+    }
+    if (meld.type === 'run') {
+      if (card.suit !== meld.suit) return null;
+      const ranks = meld.cards.map(c => c.rank).sort((a, b) => a - b);
+      if (card.rank === ranks[0] - 1 || card.rank === ranks[ranks.length - 1] + 1) {
+        return { newType: 'run', suit: meld.suit, cards: [...meld.cards, card].sort((a, b) => a.rank - b.rank) };
+      }
+    }
+    return null;
+  }
+
+  function findBestMeldInHand(hand) {
+    const seven = hand.find(c => c.rank === 7);
+    if (seven) return [seven];
+    const byRank = {};
+    for (const c of hand) (byRank[c.rank] ||= []).push(c);
+    for (const r of Object.keys(byRank).sort((a, b) => b - a)) {
+      if (byRank[r].length >= 3) return byRank[r].slice(0, 4);
+    }
+    for (const s of SUITS) {
+      const suited = hand.filter(c => c.suit === s).sort((a, b) => a.rank - b.rank);
+      let run = [];
+      for (const c of suited) {
+        if (!run.length || c.rank === run[run.length - 1].rank + 1) run.push(c);
+        else {
+          if (run.length >= 3) return run;
+          run = [c];
+        }
+      }
+      if (run.length >= 3) return run;
+    }
+    return null;
+  }
+
+  function canThankYou(hand, topDiscard) {
+    if (!topDiscard) return null;
+    if (topDiscard.rank === 7) return { kind: 'meld', cards: [topDiscard] };
+    for (let i = 0; i < state.melds.length; i++) {
+      if (canAttachCard(topDiscard, state.melds[i])) return { kind: 'attach', meldIdx: i, card: topDiscard };
+    }
+    const sameRank = hand.filter(c => c.rank === topDiscard.rank);
+    if (sameRank.length >= 2) return { kind: 'meld', cards: [topDiscard, sameRank[0], sameRank[1]] };
+    const sameSuit = hand.filter(c => c.suit === topDiscard.suit);
+    const r = topDiscard.rank;
+    const has = (rk) => sameSuit.find(c => c.rank === rk);
+    if (has(r - 2) && has(r - 1)) return { kind: 'meld', cards: [has(r - 2), has(r - 1), topDiscard] };
+    if (has(r - 1) && has(r + 1)) return { kind: 'meld', cards: [has(r - 1), topDiscard, has(r + 1)] };
+    if (has(r + 1) && has(r + 2)) return { kind: 'meld', cards: [topDiscard, has(r + 1), has(r + 2)] };
+    return null;
+  }
+
+  /* ================== CARD RENDERING ================== */
+  function renderCardEl(card, opts = {}) {
+    const el = document.createElement('div');
+    el.className = 'card' + (opts.small ? ' small' : '') + (card.rank === 7 ? ' special-7' : '');
+    if (opts.selected) el.classList.add('selected');
+
+    let customArt = null;
+    if (card.suit === 'S' && card.rank === 1) customArt = ASSETS.cardSpadeA;
+    else if (card.rank === 7 && ASSETS.cardSpecial7[card.suit]) customArt = ASSETS.cardSpecial7[card.suit];
+
+    if (customArt) {
+      const img = document.createElement('img');
+      img.className = 'card-art';
+      img.src = customArt;
+      img.alt = `${card.suit}${card.rank}`;
+      img.onerror = () => {
+        img.remove();
+        el.insertAdjacentHTML('beforeend', buildVectorCardFace(card));
+      };
+      el.appendChild(img);
+    } else {
+      el.insertAdjacentHTML('beforeend', buildVectorCardFace(card));
+    }
+
+    if (card.rank === 7 && !opts.small && !customArt) {
+      const tag = document.createElement('div');
+      tag.className = 'card-special-tag';
+      tag.textContent = '7 단독';
+      el.appendChild(tag);
+    }
+    return el;
+  }
+
+  function buildVectorCardFace(card) {
+    const suitClass = 'suit-' + card.suit;
+    const rankTxt = RANK_LABEL[card.rank];
+    const suitTxt = SUIT_SYMBOL[card.suit];
+    return `
+      <div class="card-face ${suitClass}">
+        <div class="card-corner">
+          <span class="card-rank">${rankTxt}</span>
+          <span class="card-suit">${suitTxt}</span>
+        </div>
+        <div class="card-center-suit">${suitTxt}</div>
+        <div class="card-corner bottom">
+          <span class="card-rank">${rankTxt}</span>
+          <span class="card-suit">${suitTxt}</span>
+        </div>
+      </div>`;
+  }
+
+  /* ================== CUT-IN OVERLAY ================== */
+  function showCutin(type, caption, duration = 1550) {
+    return new Promise((resolve) => {
+      const map = { hoola: ASSETS.cutinHoola, stop: ASSETS.cutinStop, crush: ASSETS.cutinCrush };
+      cutinImg.src = map[type] || ASSETS.cutinHoola;
+      cutinCaption.textContent = caption;
+      cutinOverlay.classList.add('show');
+      if (type === 'hoola') SFX.win();
+      else if (type === 'stop') SFX.stop();
+      else SFX.crush();
+      setTimeout(() => {
+        cutinOverlay.classList.remove('show');
+        setTimeout(resolve, 200);
+      }, duration);
+    });
+  }
+
+  /* ================== UI RENDERING ================== */
+  function renderAll() {
+    saveAP();
+      if (state.view !== 'game') return;
+
+    const cfg = TIERS[state.tier];
+    $('#hud-mode').textContent = `${cfg.name} · x${cfg.mult}`;
+    $('#hud-ante').textContent = `참가비 ${formatAP(cfg.ante)}`;
+    if (deckBackImg) deckBackImg.src = cfg.cardBack;
+
+    const anyOneCard = state.players.some(p => p.hand.length === 1) && !state.roundOver;
+    fireBorderFx.classList.toggle('show', anyOneCard);
+
+    const seatMap = state.seatCount === 2 ? ['seat-top'] : state.seatCount === 3 ? ['seat-left', 'seat-right'] : ['seat-left', 'seat-top', 'seat-right'];
+    ['seat-top', 'seat-left', 'seat-right'].forEach(id => $('#' + id).classList.add('hidden'));
+
+    state.players.slice(1).forEach((p, idx) => {
+      const el = $('#' + seatMap[idx]);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.toggle('active-turn', state.turnIdx === p.index && !state.roundOver);
+      el.querySelector('.seat-name').textContent = p.name;
+      el.querySelector('.card-count-badge').textContent = `${p.hand.length}장`;
+      el.querySelector('.seat-state').textContent = p.hasMelded ? '등록완료' : '미등록';
+
+      const backImg = el.querySelector('.mini-card-back .back-img');
+      if (backImg) backImg.src = cfg.cardBack;
+
+      const img = el.querySelector('.avatar-box img.char-img');
+      const fb = el.querySelector('.avatar-fallback');
+      const desiredSrc = charImgPath(p.charId, p.mood || '01');
+      if (img.dataset.src !== desiredSrc) {
+        img.dataset.src = desiredSrc;
+        img.style.display = 'block';
+        fb.style.display = 'none';
+        img.src = desiredSrc;
+        img.onerror = () => { img.style.display = 'none'; fb.style.display = 'block'; fb.textContent = p.name[0]; };
+      }
+      const bubble = el.querySelector('.seat-bubble');
+      if (p.bubble) { bubble.textContent = p.bubble; bubble.classList.add('show'); }
+      else bubble.classList.remove('show');
+    });
+
+    const human = state.players[0];
+    if (human) {
+      const mySrc = charImgPath(human.charId, human.mood || '01');
+      if (myAvatarImg.dataset.src !== mySrc) {
+        myAvatarImg.dataset.src = mySrc;
+        myAvatarImg.src = mySrc;
+      }
+    }
+
+    deckCountEl.textContent = state.deck.length;
+    const isMyTurn = state.turnIdx === 0 && !state.roundOver;
+    deckStackEl.classList.toggle('can-draw', isMyTurn && state.phase === 'draw');
+
+    const topDiscard = state.discard[state.discard.length - 1];
+    discardBoxEl.innerHTML = '';
+    if (topDiscard) discardBoxEl.appendChild(renderCardEl(topDiscard));
+    else discardBoxEl.innerHTML = '<span style="font-size:11px;color:rgba(255,255,255,0.4);">버린 패</span>';
+
+    const tyCheck = isMyTurn && state.phase === 'draw' ? canThankYou(human.hand, topDiscard) : null;
+    discardBoxEl.classList.toggle('can-thankyou', !!tyCheck);
+
+    meldBoardEl.innerHTML = '';
+    if (state.melds.length === 0) {
+      meldBoardEl.innerHTML = '<div class="meld-empty">등록된 패가 여기에 표시됩니다 (7 단독 · 같은 숫자 3~4장 · 같은 무늬 연속 3장 이상)</div>';
+    } else {
+      const selectedCards = human.hand.filter(c => state.selectedIds.has(c.id));
+      state.melds.forEach((m, idx) => {
+        const g = document.createElement('div');
+        const attachable = isMyTurn && state.phase === 'action' && selectedCards.length === 1 && !!canAttachCard(selectedCards[0], m);
+        g.className = 'meld-group' + (attachable ? ' attachable' : '');
+        m.cards.forEach(c => g.appendChild(renderCardEl(c, { small: true })));
+        g.onclick = () => { if (attachable) playerAttachToMeld(idx); };
+        meldBoardEl.appendChild(g);
+      });
+    }
+
+    myScoreEl.textContent = `${handScore(human.hand)}점`;
+    playerHandEl.innerHTML = '';
+    human.hand.forEach(card => {
+      const el = renderCardEl(card, { selected: state.selectedIds.has(card.id) });
+      el.onclick = () => {
+        if (state.roundOver) return;
+        SFX.click();
+        if (state.selectedIds.has(card.id)) state.selectedIds.delete(card.id);
+        else state.selectedIds.add(card.id);
+        renderAll();
+      };
+      el.ondblclick = () => {
+        if (state.roundOver || state.turnIdx !== 0 || state.phase !== 'action') return;
+        state.selectedIds = new Set([card.id]);
+        playerDiscard();
+      };
+      playerHandEl.appendChild(el);
+    });
+
+    const selectedCards = human.hand.filter(c => state.selectedIds.has(c.id));
+    const canMeldNow = isMyTurn && state.phase === 'action' && !!validateMeld(selectedCards);
+    const canDiscardNow = isMyTurn && state.phase === 'action' && selectedCards.length === 1;
+    const canStopNow = isMyTurn && state.phase === 'action' && handScore(human.hand) <= 25;
+
+    $('#btn-thankyou').disabled = !tyCheck;
+    $('#btn-meld').disabled = !canMeldNow;
+    $('#btn-discard').disabled = !canDiscardNow;
+    $('#btn-stop').disabled = !canStopNow;
+
+    myInfoEl.classList.toggle('my-turn', isMyTurn);
+
+    if (!state.roundOver) {
+      if (isMyTurn) {
+        statusBanner.textContent = state.phase === 'draw'
+          ? (tyCheck ? '내 차례 — 카드 덱 클릭 뽑기 또는 버린 패 클릭 [땡큐]!' : '내 차례 — 중앙 카드 덱을 클릭해 1장을 뽑으세요.')
+          : '내 차례 — 등록 / 붙이기 / 스톱 후 1장 버리기 (더블클릭 즉시 버림)';
+      } else {
+        statusBanner.textContent = `${state.players[state.turnIdx].name} 님의 차례입니다...`;
+      }
+    }
+  }
+
+  /* ================== TURN TIMER MODULE (4s 무음 대기 + 5s 카운트다운 = 총 9s) ================== */
+  const TurnTimerModule = {
+    hide() {
+      turnTimerWrap.classList.remove('show', 'urgent');
+      turnTimerBar.style.width = '100%';
+      turnTimerNum.textContent = '5';
+    },
+    clear() {
+      if (state.turnInterval) {
+        clearInterval(state.turnInterval);
+        state.turnInterval = null;
+      }
+      state.lastTickSec = -1;
+      this.hide();
+    },
+    start() {
+      this.clear();
+      if (state.view !== 'game' || state.roundOver || state.turnIdx !== 0) return;
+      state.turnStartAt = performance.now();
+      state.lastTickSec = -1;
+      state.turnInterval = setInterval(() => this.tick(), 100);
+    },
+    extend() {
+      if (state.view !== 'game' || state.roundOver || state.turnIdx !== 0) return;
+      state.turnStartAt = performance.now();
+      state.lastTickSec = -1;
+      this.hide();
+    },
+    tick() {
+      if (state.view !== 'game' || state.roundOver || state.turnIdx !== 0) {
+        this.clear();
+        return;
+      }
+      const totalMs = state.turnGraceMs + state.turnCountdownMs;
+      const elapsed = performance.now() - state.turnStartAt;
+
+      // 초반 4초: 타이머 숨김 (여유 구간)
+      if (elapsed < state.turnGraceMs) {
+        this.hide();
+        return;
+      }
+
+      // 후반 5초: 카운트다운 표시 (5, 4, 3, 2, 1)
+      const remainMs = Math.max(0, totalMs - elapsed);
+      const remainSec = Math.ceil(remainMs / 1000);
+      const pct = Math.max(0, Math.min(100, (remainMs / state.turnCountdownMs) * 100));
+
+      turnTimerWrap.classList.add('show');
+      turnTimerBar.style.width = `${pct}%`;
+      turnTimerNum.textContent = String(remainSec);
+
+      const isUrgent = remainSec <= 3 && remainSec > 0;
+      turnTimerWrap.classList.toggle('urgent', isUrgent);
+
+      if (remainSec !== state.lastTickSec) {
+        state.lastTickSec = remainSec;
+        if (remainSec <= 3 && remainSec >= 1) {
+          SFX.warning();
+        }
+      }
+
+      if (remainMs <= 0) {
+        this.onTimeout();
+      }
+    },
+    onTimeout() {
+      this.clear();
+      if (state.view !== 'game' || state.roundOver || state.turnIdx !== 0) return;
+      const p = state.players[0];
+      if (state.phase === 'draw') {
+        if (!drawOneCard(p)) return;
+        state.phase = 'action';
+      }
+      if (p.hand.length > 0 && !state.roundOver) {
+        const sorted = [...p.hand].sort((a, b) => b.rank - a.rank);
+        const pick = sorted.find(c => c.rank !== 7) || sorted[0];
+        state.selectedIds = new Set([pick.id]);
+        showToast(`시간 초과 — ${RANK_LABEL[pick.rank]}${SUIT_SYMBOL[pick.suit]} 자동 버림`);
+        playerDiscard();
+      }
+    }
+  };
+
+  /* ================== ROUND FLOW ================== */
+  function startRound() {
+    TurnTimerModule.clear();
+    resultModal.classList.remove('show');
+    fireBorderFx.classList.remove('show');
+    state.deck = createDeck();
+    state.discard = [];
+    state.melds = [];
+    state.selectedIds.clear();
+    state.roundOver = false;
+    state.turnIdx = 0;
+    state.phase = 'draw';
+
+    state.players = [];
+    state.players.push({ index: 0, name: '알라딘', isHuman: true, hand: [], hasMelded: false, charId: CHAR_POOL[0].id, voice: CHAR_POOL[0].voice, mood: '01', bubble: '' });
+
+    // 6인 풀에서 랜덤하게 상대 선택 (매 판 신선한 조합)
+    const oppPool = [...CHAR_POOL.slice(1)].sort(() => Math.random() - 0.5);
+    for (let i = 1; i < state.seatCount; i++) {
+      const ch = oppPool[(i - 1) % oppPool.length];
+      state.players.push({
+        index: i, name: ch.name, isHuman: false, hand: [], hasMelded: false,
+        charId: ch.id, voice: ch.voice, mood: '01', bubble: ''
+      });
+    }
+
+    for (let r = 0; r < 7; r++) {
+      for (const p of state.players) p.hand.push(state.deck.pop());
+    }
+    sortHand(state.players[0].hand, state.sortBy);
+    state.discard.push(state.deck.pop());
+    SFX.shuffle();
+    setTimeout(() => SFX.deal(), 220);
+    renderAll();
+    TurnTimerModule.start();
+  }
+
+  function showBubble(player, text) {
+    player.bubble = text;
+    renderAll();
+    setTimeout(() => { player.bubble = ''; renderAll(); }, 1350);
+  }
+
+  function drawOneCard(player) {
+    if (state.deck.length === 0) {
+      if (state.discard.length > 1) {
+        const top = state.discard.pop();
+        state.deck = state.discard.sort(() => Math.random() - 0.5);
+        state.discard = [top];
+      } else {
+        finishRoundByDeckEmpty();
+        return null;
+      }
+    }
+    const c = state.deck.pop();
+    player.hand.push(c);
+    if (player.isHuman) sortHand(player.hand, state.sortBy);
+    return c;
+  }
+
+  /* ================== PLAYER ACTIONS ================== */
+  function playerDraw() {
+    if (state.turnIdx !== 0 || state.phase !== 'draw' || state.roundOver) return;
+    if (!drawOneCard(state.players[0])) return;
+    SFX.draw();
+    state.phase = 'action';
+    if (handScore(state.players[0].hand) <= 14) setMood(state.players[0], '02');
+    renderAll();
+  }
+
+  async function playerThankYou() {
+    if (state.turnIdx !== 0 || state.phase !== 'draw' || state.roundOver) return;
+    const p = state.players[0];
+    const top = state.discard[state.discard.length - 1];
+    const check = canThankYou(p.hand, top);
+    if (!check) return;
+    state.discard.pop();
+    if (check.kind === 'attach') {
+      const m = state.melds[check.meldIdx];
+      const next = canAttachCard(top, m);
+      m.type = next.newType; m.rank = next.rank; m.suit = next.suit; m.cards = next.cards;
+    } else {
+      const usedIds = new Set(check.cards.map(c => c.id));
+      p.hand = p.hand.filter(c => !usedIds.has(c.id));
+      const v = validateMeld(check.cards);
+      state.melds.push({ type: v.type, rank: v.rank, suit: v.suit, cards: v.cards });
+    }
+    p.hasMelded = true;
+    setMood(p, '03');
+    SFX.thankyou();
+    playVoice(p, 'thankyou');
+    spawnThankyouEmblem('땡큐!');
+    state.phase = 'action';
+    TurnTimerModule.extend();
+    if (p.hand.length === 0) { await triggerHoolaWin(p); return; }
+    TurnTimerModule.extend();
+    renderAll();
+  }
+
+  async function playerMeld() {
+    if (state.turnIdx !== 0 || state.phase !== 'action' || state.roundOver) return;
+    const p = state.players[0];
+    const selected = p.hand.filter(c => state.selectedIds.has(c.id));
+    const v = validateMeld(selected);
+    if (!v) return;
+    p.hand = p.hand.filter(c => !state.selectedIds.has(c.id));
+    state.selectedIds.clear();
+    state.melds.push({ type: v.type, rank: v.rank, suit: v.suit, cards: v.cards });
+    p.hasMelded = true;
+    setMood(p, '03');
+    SFX.meld();
+    playVoice(p, 'register');
+
+    const sr = stageEl.getBoundingClientRect();
+    if (v.type === 'seven') {
+      triggerShake();
+      spawnFxPop(ASSETS.fxGoldBurst, 640, 360, 220, 720);
+      spawnFxPop(ASSETS.fxShockwave, 640, 360, 240, 680);
+      spawnFxPop(ASSETS.fxFlashGold, 640, 360, 280, 680);
+    } else {
+      spawnFxPop(ASSETS.fxShockwave, 640, 360, 160, 580);
+      spawnFxPop(ASSETS.fxFlashGold, 640, 360, 220, 620);
+    }
+
+    if (p.hand.length === 1) {
+      SFX.warning();
+      playVoice(p, 'onecard');
+      spawnBanner(ASSETS.bannerOnecard, '원카드 경고!');
+    }
+    if (p.hand.length === 0) { await triggerHoolaWin(p); return; }
+    TurnTimerModule.extend();
+    renderAll();
+  }
+
+  async function playerAttachToMeld(meldIdx) {
+    if (state.turnIdx !== 0 || state.phase !== 'action' || state.roundOver) return;
+    const p = state.players[0];
+    const selected = p.hand.filter(c => state.selectedIds.has(c.id));
+    if (selected.length !== 1) return;
+    const card = selected[0];
+    const m = state.melds[meldIdx];
+    const next = canAttachCard(card, m);
+    if (!next) return;
+    p.hand = p.hand.filter(c => c.id !== card.id);
+    state.selectedIds.clear();
+    m.type = next.newType; m.rank = next.rank; m.suit = next.suit; m.cards = next.cards;
+    p.hasMelded = true;
+    setMood(p, '03');
+    SFX.meld();
+    playVoice(p, 'attach');
+    { const sr = stageEl.getBoundingClientRect(); spawnFxPop(ASSETS.fxRingGold, 640, 360, 170, 600); }
+    if (p.hand.length === 1) {
+      SFX.warning();
+      playVoice(p, 'onecard');
+      spawnBanner(ASSETS.bannerOnecard, '원카드 경고!');
+    }
+    if (p.hand.length === 0) { await triggerHoolaWin(p); return; }
+    TurnTimerModule.extend();
+    renderAll();
+  }
+
+  function playerDiscard() {
+    if (state.turnIdx !== 0 || state.phase !== 'action' || state.roundOver) return;
+    const p = state.players[0];
+    const selected = p.hand.filter(c => state.selectedIds.has(c.id));
+    if (selected.length !== 1) { showToast('버릴 카드 1장을 선택하세요.'); return; }
+    const card = selected[0];
+    p.hand = p.hand.filter(c => c.id !== card.id);
+    state.selectedIds.clear();
+    TurnTimerModule.clear();
+    state.discard.push(card);
+    SFX.discard();
+    if (p.hand.length === 0) { triggerHoolaWin(p); return; }
+    nextTurn();
+  }
+
+  async function playerStop() {
+    if (state.turnIdx !== 0 || state.phase !== 'action' || state.roundOver) return;
+    triggerShake();
+    await resolveStop(state.players[0]);
+  }
+
+  /* ================== OPPONENT TURN ================== */
+  function nextTurn() {
+    TurnTimerModule.clear();
+    state.turnIdx = (state.turnIdx + 1) % state.players.length;
+    state.phase = 'draw';
+    renderAll();
+    if (!state.players[state.turnIdx].isHuman) {
+      setTimeout(() => runOpponentTurn(state.players[state.turnIdx]), 720);
+    } else {
+      TurnTimerModule.start();
+    }
+  }
+
+  async function runOpponentTurn(opp) {
+    if (state.roundOver) return;
+
+    const top = state.discard[state.discard.length - 1];
+    const ty = canThankYou(opp.hand, top);
+    if (ty) {
+      state.discard.pop();
+      if (ty.kind === 'attach') {
+        const m = state.melds[ty.meldIdx];
+        const next = canAttachCard(top, m);
+        m.type = next.newType; m.rank = next.rank; m.suit = next.suit; m.cards = next.cards;
+      } else {
+        const ids = new Set(ty.cards.map(c => c.id));
+        opp.hand = opp.hand.filter(c => !ids.has(c.id));
+        const v = validateMeld(ty.cards);
+        state.melds.push({ type: v.type, rank: v.rank, suit: v.suit, cards: v.cards });
+      }
+      opp.hasMelded = true;
+      setMood(opp, '03');
+      SFX.thankyou();
+      playVoice(opp, 'thankyou');
+      showBubble(opp, '땡큐!');
+      spawnThankyouEmblem(`${opp.name} 땡큐!`);
+      if (opp.hand.length === 0) { await triggerHoolaWin(opp); return; }
+    } else {
+      if (!drawOneCard(opp)) return;
+      SFX.draw();
+      renderAll();
+    }
+
+    await new Promise(r => setTimeout(r, 520));
+    if (state.roundOver) return;
+
+    let guard = 0;
+    while (guard++ < 4) {
+      const meldCards = findBestMeldInHand(opp.hand);
+      if (!meldCards) break;
+      const ids = new Set(meldCards.map(c => c.id));
+      opp.hand = opp.hand.filter(c => !ids.has(c.id));
+      const v = validateMeld(meldCards);
+      state.melds.push({ type: v.type, rank: v.rank, suit: v.suit, cards: v.cards });
+      opp.hasMelded = true;
+      setMood(opp, '03');
+      SFX.meld();
+      playVoice(opp, 'register');
+      showBubble(opp, '등록!');
+      if (v.type === 'seven') {
+        const sr = stageEl.getBoundingClientRect();
+        triggerShake();
+        spawnFxPop(ASSETS.fxGoldBurst, 640, 360, 200, 680);
+      }
+      if (opp.hand.length === 0) { await triggerHoolaWin(opp); return; }
+      await new Promise(r => setTimeout(r, 380));
+    }
+
+    for (let i = opp.hand.length - 1; i >= 0; i--) {
+      const c = opp.hand[i];
+      for (const m of state.melds) {
+        const next = canAttachCard(c, m);
+        if (next) {
+          opp.hand.splice(i, 1);
+          m.type = next.newType; m.rank = next.rank; m.suit = next.suit; m.cards = next.cards;
+          opp.hasMelded = true;
+          setMood(opp, '02');
+          SFX.meld();
+          playVoice(opp, 'attach');
+          showBubble(opp, '붙이기!');
+          { const sr = stageEl.getBoundingClientRect(); spawnFxPop(ASSETS.fxRingGold, 640, 360, 160, 580); }
+          if (opp.hand.length === 0) { await triggerHoolaWin(opp); return; }
+          break;
+        }
+      }
+    }
+
+    const score = handScore(opp.hand);
+    if (score <= 11 && opp.hand.length <= 4) {
+      setMood(opp, '02');
+      showBubble(opp, '스톱!');
+      triggerShake();
+      await resolveStop(opp);
+      return;
+    }
+
+    const sorted = [...opp.hand].sort((a, b) => b.rank - a.rank);
+    const toDrop = sorted.find(c => c.rank !== 7) || sorted[0];
+    opp.hand = opp.hand.filter(c => c.id !== toDrop.id);
+    state.discard.push(toDrop);
+    SFX.discard();
+    if (opp.hand.length === 0) { await triggerHoolaWin(opp); return; }
+    nextTurn();
+  }
+
+  /* ================== SETTLEMENT (컷인 → 폭탄/FX → 칩 이동 → AP 롤링 → 결과창) ================== */
+  async function triggerHoolaWin(winner) {
+    TurnTimerModule.clear();
+    state.roundOver = true;
+    const isOneTurnHoola = !state.players.some(p => p.index !== winner.index && p.hasMelded);
+    state.players.forEach(p => setMood(p, p.index === winner.index ? '03' : '05'));
+    renderAll();
+    playVoice(winner, 'hoola');
+    await showCutin('hoola', `${winner.name} — ${isOneTurnHoola ? '원턴 훌라 대승리!' : '훌라 승리!'}`, 1450);
+
+    const sr = stageEl.getBoundingClientRect();
+    spawnFxPop(ASSETS.fxSwirlGold, 640, 360, 360, 900);
+    spawnFxPop(ASSETS.fxCoinShower, 640, 360, 340, 880);
+    await settleRound(winner, isOneTurnHoola ? 4 : 2, isOneTurnHoola ? '원턴 훌라 (x4)' : '훌라 승리 (x2)');
+  }
+
+  async function resolveStop(caller) {
+    TurnTimerModule.clear();
+    state.roundOver = true;
+    const scores = state.players.map(p => ({ p, score: handScore(p.hand) }));
+    const callerScore = handScore(caller.hand);
+    const minScore = Math.min(...scores.map(x => x.score));
+    const lowerOthers = scores.filter(x => x.p.index !== caller.index && x.score <= callerScore);
+
+    if (lowerOthers.length === 0) {
+      state.players.forEach(p => setMood(p, p.index === caller.index ? '03' : '04'));
+      renderAll();
+      playVoice(caller, 'stop');
+      await showCutin('stop', `${caller.name} — 스톱 성공! (${callerScore}점 최저점)`, 1400);
+      await settleRound(caller, 1, `스톱 성공 (${callerScore}점)`);
+    } else {
+      const winner = lowerOthers.sort((a, b) => a.score - b.score)[0].p;
+      state.players.forEach(p => setMood(p, p.index === winner.index ? '03' : (p.index === caller.index ? '05' : '04')));
+      renderAll();
+      playVoice(caller, 'dokbak');
+      await showCutin('crush', `${caller.name} 스톱 실패! 독박 박살!`, 1450);
+      await playBombAnimation(caller.index);
+      await settleRound(winner, 3, `스톱 역전 박살 (승자 ${minScore}점)`, caller);
+    }
+  }
+
+  async function finishRoundByDeckEmpty() {
+    TurnTimerModule.clear();
+    state.roundOver = true;
+    const sorted = [...state.players].sort((a, b) => handScore(a.hand) - handScore(b.hand));
+    state.players.forEach(p => setMood(p, p.index === sorted[0].index ? '03' : '04'));
+    renderAll();
+    await settleRound(sorted[0], 1, '덱 소진 — 최저점 승리');
+  }
+
+  async function settleRound(winner, bonusMult, reason, dokbakLoser = null) {
+    const cfg = TIERS[state.tier];
+    const baseUnit = cfg.ante * 0.1 * bonusMult;
+    const rowsEl = $('#res-rows');
+    rowsEl.innerHTML = '';
+
+    let totalPot = 0;
+    const deltas = new Map();
+    const loserIdxs = [];
+
+    state.players.forEach(p => {
+      if (p.index === winner.index) return;
+      loserIdxs.push(p.index);
+      const sc = Math.max(1, handScore(p.hand));
+      const mult = (!p.hasMelded ? 2 : 1) * (dokbakLoser && p.index === dokbakLoser.index ? 2 : 1);
+      const loss = Number((sc * baseUnit * mult).toFixed(3));
+      deltas.set(p.index, -loss);
+      totalPot += loss;
+    });
+    deltas.set(winner.index, Number(totalPot.toFixed(3)));
+
+    // 칩 이동 연출 → AP 롤링 카운트업 → 결과창
+    await playChipSettlementAnimation(winner.index, loserIdxs);
+
+    const oldAp = state.ap;
+    const myDelta = deltas.get(0) || 0;
+    state.ap = Math.max(0, Number((state.ap + myDelta).toFixed(3)));
+    if (myDelta !== 0) {
+      await animateApRoll(oldAp, state.ap, 780);
+    } else {
+      saveAP();
+    }
+
+    $('#res-title').textContent = winner.isHuman ? 'VICTORY!' : `${winner.name} 승리`;
+    $('#res-sub').textContent = `${cfg.name} · ${reason}`;
+
+    state.players.forEach(p => {
+      const d = deltas.get(p.index) || 0;
+      const row = document.createElement('div');
+      row.className = 'result-row' + (p.index === winner.index ? ' winner' : '');
+      row.innerHTML = `
+        <span>${p.name} <small style="color:#a9b0c2;">(${handScore(p.hand)}점${p.hasMelded ? '' : ' · 미등록 x2'})</small></span>
+        <span class="${d >= 0 ? 'ap-plus' : 'ap-minus'}">${d >= 0 ? '+' : ''}${formatAP(d)}</span>`;
+      rowsEl.appendChild(row);
+    });
+
+    resultModal.classList.add('show');
+    renderAll();
+  }
+
+  /* ================== NAVIGATION & EVENTS ================== */
+  function enterLobby() {
+    TurnTimerModule.clear();
+    state.view = 'lobby';
+    lobbyView.classList.remove('hidden');
+    gameView.classList.add('hidden');
+    btnLobby.classList.add('hidden');
+    resultModal.classList.remove('show');
+    fireBorderFx.classList.remove('show');
+    setBackground(ASSETS.lobbyBg, 'radial-gradient(circle at center, #261f38, #080c16)', true);
+    startLobbyBgm();
+  }
+
+  function enterGame() {
+    state.view = 'game';
+    lobbyView.classList.add('hidden');
+    gameView.classList.remove('hidden');
+    btnLobby.classList.remove('hidden');
+    stopLobbyBgm(); // 게임 중에는 BGM을 끄고 효과음·보이스에 집중
+    const cfg = TIERS[state.tier];
+    setBackground(cfg.bg, cfg.fallbackBg, false);
+    startRound();
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.onclick = () => {
+      SFX.click();
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.tier = card.dataset.tier;
+    };
+  });
+
+  seatRange.addEventListener('input', () => {
+    SFX.click();
+    state.seatCount = Number(seatRange.value);
+    seatSliderVal.textContent = `${state.seatCount}인전`;
+  });
+
+  $('#btn-enter').onclick = () => { SFX.enter(); enterGame(); };
+  $('#btn-lobby').onclick = () => { SFX.click(); enterLobby(); };
+  $('#btn-res-lobby').onclick = () => { SFX.click(); enterLobby(); };
+  $('#btn-next-round').onclick = () => { SFX.click(); startRound(); };
+
+  $('#btn-4color').onclick = (e) => {
+    SFX.click();
+    document.body.classList.toggle('four-color');
+    e.target.textContent = document.body.classList.contains('four-color') ? '4색 카드' : '클래식 카드';
+  };
+  $('#btn-sound').onclick = (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? '사운드 ON' : '사운드 OFF';
+    if (soundEnabled) {
+      SFX.click();
+      if (state.view === 'lobby') startLobbyBgm();
+    } else {
+      stopLobbyBgm();
+    }
+  };
+
+  $('#deck-stack').onclick = playerDraw;
+  $('#discard-box').onclick = playerThankYou;
+  $('#btn-thankyou').onclick = playerThankYou;
+  $('#btn-meld').onclick = playerMeld;
+  $('#btn-discard').onclick = playerDiscard;
+  $('#btn-stop').onclick = playerStop;
+  $('#btn-sort').onclick = () => {
+    SFX.click();
+    state.sortBy = state.sortBy === 'rank' ? 'suit' : 'rank';
+    sortHand(state.players[0].hand, state.sortBy);
+    renderAll();
+  };
+
+  /* ================== ANDROID WEBVIEW AUDIO UNLOCK ================== */
+  let audioUnlocked = false;
+  function unlockWebViewAudio() {
+    if (!soundEnabled) return;
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+    }
+    if (state.view === 'lobby') {
+      if (!lobbyBgm) startLobbyBgm();
+      else if (lobbyBgm.paused) lobbyBgm.play().catch(() => {});
+    }
+  }
+  ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+    document.addEventListener(evt, unlockWebViewAudio, { passive: true });
+  });
+
+  /* ================== AUTO-SCALE + LANDSCAPE ORIENTATION GUARD ================== */
+  const rotateOverlay = $('#rotate-overlay');
+  function fitStageToViewport() {
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const scale = Math.min(vw / 1280, vh / 720);
+    stageEl.style.setProperty('--stage-scale', String(scale));
+    stageEl.style.transform = `scale(${scale})`;
+
+    // Show rotate prompt on portrait mobile/tablet screens
+    const isPortraitMobile = vh > vw && vw < 1024;
+    if (rotateOverlay) {
+      rotateOverlay.classList.toggle('show', isPortraitMobile);
+    }
+  }
+  window.addEventListener('resize', fitStageToViewport);
+  window.addEventListener('orientationchange', () => setTimeout(fitStageToViewport, 140));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitStageToViewport);
+  }
+  fitStageToViewport();
+
+  /* ================== ANDROID BACK BUTTON GUARD (WEBVIEW + CAPACITOR) ================== */
+  let lastBackPressAt = 0;
+  function handleAppBackAction(canExitNative = false) {
+    if (resultModal.classList.contains('show')) {
+      resultModal.classList.remove('show');
+      enterLobby();
+      return;
+    }
+    if (state.view === 'game') {
+      SFX.click();
+      enterLobby();
+      showToast('로비로 이동했습니다.');
+      return;
+    }
+    const now = Date.now();
+    if (now - lastBackPressAt < 2000) {
+      if (canExitNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    } else {
+      lastBackPressAt = now;
+      showToast('뒤로가기를 한 번 더 누르면 종료됩니다.');
+    }
+  }
+
+  try {
+    history.pushState({ royalHoolaGuard: true }, '');
+    window.addEventListener('popstate', () => {
+      history.pushState({ royalHoolaGuard: true }, '');
+      handleAppBackAction(false);
+    });
+  } catch {}
+
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', () => {
+      handleAppBackAction(true);
+    });
+  }
+
+  saveAP();
+  enterLobby();
+})();
+</script>
+</body>
+</html>

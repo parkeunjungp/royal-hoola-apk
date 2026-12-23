@@ -1,0 +1,13 @@
+{
+  "appId": "com.pulsewave.hoola",
+  "appName": "Royal Hoola",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#04070e"
+  }
+}
